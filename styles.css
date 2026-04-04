@@ -955,6 +955,7 @@
       top: 0;
       left: 0;
       bottom: 0;
+      height: 100dvh;
       width: min(86vw, 320px);
       max-width: 320px;
       padding-top: var(--safe-top);
@@ -969,6 +970,20 @@
     .sidebar.closed {
       width: min(86vw, 320px);
       border-right: 1px solid var(--border);
+    }
+
+    .history-list {
+      padding-bottom: 16px;
+    }
+
+    .sidebar-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      padding-bottom: calc(14px + var(--safe-bottom) + 14px);
+      background: linear-gradient(180deg, rgba(11, 13, 52, 0.82), rgba(11, 13, 52, 0.96));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
     }
 
     .app.mobile-sidebar-open .sidebar {
