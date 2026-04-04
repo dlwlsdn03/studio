@@ -15,7 +15,14 @@ function resolveTheme(mode = themeMode){
 function applyTheme(mode = themeMode){
   themeMode = mode;
   document.documentElement.classList.toggle('dark', resolveTheme(mode) === 'dark');
+  syncThemeColor();
   syncThemeUI();
+}
+
+function syncThemeColor(){
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if(!themeColorMeta) return;
+  themeColorMeta.setAttribute('content', resolveTheme() === 'dark' ? '#141646' : '#ffffff');
 }
 
 function syncThemeUI(){
@@ -531,14 +538,39 @@ function toggleModeMenu(){
   _activeMenu = { dd, tr, alignRight: false, placeBelow: false };
 }
 
+function toggleComposerMenu(){
+  const dd = document.getElementById('mobileComposerMenu');
+  const tr = document.getElementById('mobileComposerTrigger');
+  if(!dd || !tr) return;
+  if(dd.classList.contains('open')){ closeAllMenus(); return; }
+  closeAllMenus();
+  dd.classList.add('open');
+  tr.classList.add('open');
+  _activeMenu = { dd, tr, alignRight: false, placeBelow: true };
+}
+
+function triggerFilePickerFromMenu(){
+  document.getElementById('fileInput')?.click();
+  closeAllMenus();
+}
+
 function toggleThinking(){
   thinkingEnabled = !thinkingEnabled;
   document.getElementById('thinkingLabel').textContent = thinkingEnabled ? 'Thinking On' : 'Thinking Off';
   document.getElementById('thinkingToggle').classList.toggle('active', thinkingEnabled);
   document.getElementById('thinkingToggle').setAttribute('aria-pressed', String(thinkingEnabled));
+  syncMobileComposerMenu();
 }
 function setModeFromDropdown(m){
   setMode(m);
+  closeAllMenus();
+}
+function setModeFromComposerMenu(m){
+  setMode(m);
+  closeAllMenus();
+}
+function toggleThinkingFromMenu(){
+  toggleThinking();
   closeAllMenus();
 }
 function setMode(m){
@@ -547,6 +579,19 @@ function setMode(m){
   document.getElementById('mopt-chat').classList.toggle('selected', m==='chat');
   document.getElementById('mopt-image').classList.toggle('selected', m==='image');
   document.getElementById('inputBox').placeholder = m==='chat'?'Message...':'Describe an image...';
+  syncMobileComposerMenu();
+}
+
+function syncMobileComposerMenu(){
+  const chatBtn = document.getElementById('mobileModeChat');
+  const imageBtn = document.getElementById('mobileModeImage');
+  const thinkingBtn = document.getElementById('mobileThinkingToggle');
+  const thinkingLabel = document.getElementById('mobileThinkingLabel');
+
+  if(chatBtn) chatBtn.classList.toggle('selected', mode === 'chat');
+  if(imageBtn) imageBtn.classList.toggle('selected', mode === 'image');
+  if(thinkingBtn) thinkingBtn.classList.toggle('selected', thinkingEnabled);
+  if(thinkingLabel) thinkingLabel.textContent = thinkingEnabled ? 'Thinking On' : 'Thinking Off';
 }
 function setImageMode(p){ setMode('image'); const i=document.getElementById('inputBox'); i.value=p; autoResize(i); }
 function sendSuggestion(t){ document.getElementById('inputBox').value=t; handleSend(); }
@@ -843,6 +888,7 @@ async function checkConnection(){
 initSettings();
 applyTheme(themeMode);
 syncSidebarState();
+syncMobileComposerMenu();
 autoResize(document.getElementById('inputBox'));
 updateComposerLayout();
 loadSessionsFromDB();
