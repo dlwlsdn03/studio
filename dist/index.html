@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Studio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <link rel="stylesheet" crossorigin href="/assets/index-8HREHbB6.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- â”€â”€ SIDEBAR â”€â”€ -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- Header -->
+    <div class="sidebar-header">
+      <span class="sidebar-title">Studio</span>
+      <button class="new-chat-btn" onclick="newChat()">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        New chat
+      </button>
+    </div>
+
+    <!-- History -->
+    <div class="history-list" id="historyList">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Settings (collapsible) -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="setting-row">
+        <label>Custom instructions</label>
+        <input type="text" id="systemPrompt" value="You are a helpful, friendly assistant. Keep responses conversational and concise."/>
+      </div>
+      <div class="sdivider"></div>
+      <h3>Chat</h3>
+      <div class="setting-row">
+        <label>Split strategy</label>
+        <select id="splitStrategy">
+          <option value="smart" selected>Smart (auto)</option>
+          <option value="sentence">By sentence</option>
+          <option value="paragraph">By paragraph</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>Delay between bubbles (ms)</label>
+        <input type="number" id="bubbleDelay" value="380" min="100" max="2000"/>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <span class="sidebar-footer-label" id="connLabel">...</span>
+      <div class="footer-btns">
+        <div class="theme-wrap" onclick="event.stopPropagation()">
+          <button
+            class="sdbtn theme-btn"
+            id="themeTrigger"
+            onclick="toggleThemeMenu()"
+            title="Theme"
+            aria-label="Theme"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <img class="theme-icon theme-icon-light" src="/icons/sun.png" alt="" aria-hidden="true"/>
+            <img class="theme-icon theme-icon-dark" src="/icons/moon.png" alt="" aria-hidden="true"/>
+          </button>
+          <div class="theme-dropdown" id="themeDropdown" role="menu" aria-label="Theme options">
+            <button class="theme-option" id="themeOpt-light" onclick="setThemeModeFromDropdown('light')" role="menuitem">
+              <span class="opt-dot"></span>Light
+            </button>
+            <button class="theme-option" id="themeOpt-dark" onclick="setThemeModeFromDropdown('dark')" role="menuitem">
+              <span class="opt-dot"></span>Dark
+            </button>
+            <button class="theme-option" id="themeOpt-system" onclick="setThemeModeFromDropdown('system')" role="menuitem">
+              <span class="opt-dot"></span>System
+            </button>
+          </div>
+        </div>
+        <button class="sdbtn" id="settingsToggle" onclick="toggleSettings()" title="Settings">...</button>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- â”€â”€ MAIN â”€â”€ -->
+  <button class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()" aria-label="Close sidebar"></button>
+
+  <div class="main">
+
+    <!-- Sidebar toggle -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+        <path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area" id="inputArea">
+      <div class="composer-hero" id="composerHero">
+        <h2 class="composer-title">Where should we start?</h2>
+      </div>
+      <div class="input-row" id="inputRow">
+        <button class="attach-trigger" onclick="document.getElementById('fileInput').click()" title="Attach image" aria-label="Attach image">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.41a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </button>
+        <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleFileSelect(event)"/>
+        <div class="input-main">
+          <div class="image-preview-row" id="imagePreviewRow" style="display:none;"></div>
+          <textarea id="inputBox" rows="1" placeholder="Message..." oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+          <div class="composer-controls">
+            <div class="mode-wrap" onclick="event.stopPropagation()">
+              <button class="mode-trigger" id="modeTrigger" onclick="toggleModeMenu()">
+                <span id="modeLabel">Chat</span>
+                <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <div class="mode-dropdown" id="modeDropdown">
+                <button class="mode-option selected" id="mopt-chat" onclick="setModeFromDropdown('chat')">
+                  <span class="opt-dot"></span>Chat
+                </button>
+                <button class="mode-option" id="mopt-image" onclick="setModeFromDropdown('image')">
+                  <span class="opt-dot"></span>Image
+                </button>
+              </div>
+            </div>
+            <button class="thinking-toggle active" id="thinkingToggle" onclick="toggleThinking()" aria-pressed="true">
+              <span class="thinking-indicator" aria-hidden="true"></span>
+              <span id="thinkingLabel">Thinking On</span>
+            </button>
+          </div>
+        </div>
+        <div class="send-wrap" id="sendWrap">
+          <span class="tip">Offline</span>
+          <button class="send-btn" id="sendBtn" onclick="handleSend()">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+              <path d="M6 10V2M2 6l4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
